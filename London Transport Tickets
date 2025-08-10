@@ -1,0 +1,196 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(LondonTransportTicketsApp());
+
+class LondonTransportTicketsApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'London Transport Tickets',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('London Transport Tickets'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            Text(
+              'Choose Transport Type',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 20),
+            TransportOptionButton(
+              label: 'Bus Tickets',
+              icon: Icons.directions_bus,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => TicketListPage(transportType: 'Bus')),
+                );
+              },
+            ),
+            SizedBox(height: 20),
+            TransportOptionButton(
+              label: 'Train Tickets',
+              icon: Icons.train,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => TicketListPage(transportType: 'Train')),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class TransportOptionButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  const TransportOptionButton({
+    Key? key,
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton.icon(
+      icon: Icon(icon, size: 40),
+      label: Text(label, style: TextStyle(fontSize: 20)),
+      style: ElevatedButton.styleFrom(
+        minimumSize: Size(double.infinity, 60),
+      ),
+      onPressed: onPressed,
+    );
+  }
+}
+
+class TicketListPage extends StatelessWidget {
+  final String transportType;
+
+  final List<Map<String, dynamic>> tickets = [
+    {
+      'route': 'Route A',
+      'price': 2.50,
+      'duration': '30 mins',
+    },
+    {
+      'route': 'Route B',
+      'price': 3.00,
+      'duration': '45 mins',
+    },
+    {
+      'route': 'Route C',
+      'price': 2.00,
+      'duration': '25 mins',
+    },
+  ];
+
+  TicketListPage({required this.transportType});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('$transportType Tickets'),
+      ),
+      body: ListView.builder(
+        itemCount: tickets.length,
+        itemBuilder: (context, index) {
+          final ticket = tickets[index];
+          return Card(
+            margin: EdgeInsets.all(10),
+            child: ListTile(
+              leading: Icon(Icons.confirmation_number),
+              title: Text(ticket['route']),
+              subtitle:
+                  Text('Duration: ${ticket['duration']} | Price: £${ticket['price'].toStringAsFixed(2)}'),
+              trailing:
+                  ElevatedButton(onPressed: () => _bookTicket(context, ticket), child: Text('Book')),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _bookTicket(BuildContext context, Map<String, dynamic> ticket) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => BookingPage(ticketInfo: ticket)),
+    );
+  }
+}
+
+class BookingPage extends StatelessWidget {
+  final Map<String, dynamic> ticketInfo;
+
+  BookingPage({required this.ticketInfo});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title:
+            Text('Book ${ticketInfo['route']} (${ticketInfo['duration']})'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
+          Text('Route:', style:textStyleBold),
+          Text(ticketInfo['route'], style:textStyleNormal),
+          SizedBox(height :10),
+          Text('Duration:', style:textStyleBold),
+          Text(ticketInfo['duration'], style:textStyleNormal),
+          SizedBox(height :10),
+          Text('Price:', style:textStyleBold),
+          Text('£${ticketInfo['price'].toStringAsFixed(2)}', style:textStyleNormal),
+          Spacer(),
+          Center(
+            child : ElevatedButton(
+              onPressed : () => _confirmBooking(context),
+              child : Text('Confirm Purchase', style:textStyleButton),
+            )
+          )
+        ]),
+      ),
+    );
+  }
+
+ static const TextStyle textStyleBold = TextStyle(fontSize :18, fontWeight : FontWeight.bold);
+ static const TextStyle textStyleNormal = TextStyle(fontSize :16);
+ static const TextStyle textStyleButton = TextStyle(fontSize :18);
+
+ void _confirmBooking(BuildContext context){
+   showDialog(context : context,
+     builder :(context){
+       return AlertDialog(
+         title :Text('Booking Confirmed!'),
+         content :Text('Your ticket for ${ticketInfo['route']} has been booked.'),
+         actions:[
+           TextButton(onPressed : ()=> Navigator.pop(context), child :Text('OK'))
+         ],
+       );
+     });
+ }
+}
